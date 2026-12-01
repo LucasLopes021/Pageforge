@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PageForge — Personalizar site</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;font-family:Arial,sans-serif;background:#070a14;color:#eef2ff}
+main{max-width:760px;margin:30px auto}.card{background:#11182b;border:1px solid #263352;border-radius:16px;padding:22px;margin:16px 0}
+h1{margin-top:0}.muted{color:#9eabc8;font-size:14px}label{display:block;margin:14px 0 6px;color:#b8c3df;font-size:13px}
+input,select{width:100%;padding:12px;border:1px solid #34415f;border-radius:9px;background:#080e1d;color:white}
+button{padding:12px 16px;border:0;border-radius:9px;background:#6475ff;color:white;font-weight:bold;cursor:pointer;margin-top:16px}
+button.secondary{background:#263352}#editor{display:none}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.status{min-height:22px;margin-top:12px;font-size:14px}
+@media(max-width:600px){body{padding:12px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>PageForge <span style="color:#8290ff">/ Personalização</span></h1>
+  <p class="muted">Entre com a conta administrativa para editar a aparência da página pública.</p>
+  <section class="card" id="login">
+    <h2>Entrar no painel</h2>
+    <label for="email">E-mail administrador</label>
+    <input id="email" type="email" autocomplete="username" value="godnews021@gmail.com">
+    <label for="password">Senha</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Sua senha do Supabase">
+    <button id="loginBtn">Entrar</button>
+    <div class="status" id="loginStatus"></div>
+  </section>
+  <section id="editor">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <h2>Editar aparência</h2><button class="secondary" id="logoutBtn" style="margin:0">Sair</button>
+      </div>
+      <p class="muted">As alterações salvas serão aplicadas a todos os visitantes do site.</p>
+      <label for="siteTitle">Título principal</label><input id="siteTitle" maxlength="90">
+      <label for="siteSubtitle">Texto abaixo do título</label><input id="siteSubtitle" maxlength="180">
+      <label for="badgeText">Texto do selo no topo</label><input id="badgeText" maxlength="60">
+      <label for="sectionTitle">Título da seção de ofertas</label><input id="sectionTitle" maxlength="90">
+      <div class="grid">
+        <div><label for="backgroundColor">Cor de fundo</label><input id="backgroundColor" type="color"></div>
+        <div><label for="primaryColor">Cor de destaque</label><input id="primaryColor" type="color"></div>
+      </div>
+      <label for="fontFamily">Fonte do site</label>
+      <select id="fontFamily">
+        <option value="Inter, Arial, sans-serif">Inter / Arial</option>
+        <option value="Arial, Helvetica, sans-serif">Arial</option>
+        <option value="Georgia, serif">Georgia</option>
+        <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
+        <option value="Verdana, sans-serif">Verdana</option>
+      </select>
+      <button id="saveBtn">Salvar personalização</button>
+      <div class="status" id="saveStatus"></div>
+    </div>
+    <div class="card">
+      <h3>Prévia rápida</h3>
+      <div id="preview" style="border-radius:12px;padding:22px;background:#0b1020">
+        <strong id="previewTitle" style="font-size:25px">Encontre sua próxima compra.</strong>
+        <p id="previewSubtitle">Produtos selecionados em grandes plataformas.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const SUPABASE_URL = "https://hsqsihwfglgewqpcezye.supabase.co";
+const SUPABASE_KEY = "sb_publishable_WyH51uYRx-M0AKexAYNTPg_S-goVLlx";
+const ADMIN_EMAIL = "godnews021@gmail.com";
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const defaults = {
+  siteTitle:"Encontre sua próxima compra.",
+  siteSubtitle:"Produtos selecionados em grandes plataformas.",
+  badgeText:"Ofertas selecionadas",
+  sectionTitle:"🔥 Ofertas em destaque",
+  backgroundColor:"#0b1020",
+  primaryColor:"#6d7cff",
+  fontFamily:"Inter, Arial, sans-serif"
+};
+function showStatus(id,text,error=false){$(id).textContent=text;$(id).style.color=error?"#ff7777":"#68d99a";}
+function fillForm(s){
+  const v={...defaults,...(s||{})};
+  Object.keys(defaults).forEach(k=>$(k).value=v[k]);
+  updatePreview();
+}
+function updatePreview(){
+  $("previewTitle").textContent=$("siteTitle").value;
+  $("previewSubtitle").textContent=$("siteSubtitle").value;
+  $("preview").style.background=$("backgroundColor").value;
+  $("preview").style.color="#eef2ff";
+  $("previewTitle").style.color=$("primaryColor").value;
+  $("preview").style.fontFamily=$("fontFamily").value;
+}
+["siteTitle","siteSubtitle","backgroundColor","primaryColor","fontFamily"].forEach(id=>$(id).addEventListener("input",updatePreview));
+async function loadSettings(){
+  const {data,error}=await db.from("site_settings").select("settings").eq("id","global").maybeSingle();
+  if(error){showStatus("saveStatus","Não foi possível carregar as configurações: "+error.message,true);return;}
+  fillForm(data?.settings||defaults);
+}
+$("loginBtn").addEventListener("click",async()=>{
+  const email=$("email").value.trim().toLowerCase();
+  if(email!==ADMIN_EMAIL){showStatus("loginStatus","E-mail não autorizado.",true);return;}
+  $("loginBtn").disabled=true;
+  const {data,error}=await db.auth.signInWithPassword({email,password:$("password").value});
+  $("loginBtn").disabled=false;
+  if(error){showStatus("loginStatus","Falha no login: "+error.message,true);return;}
+  if(data.user?.email?.toLowerCase()!==ADMIN_EMAIL){await db.auth.signOut();showStatus("loginStatus","Conta não autorizada.",true);return;}
+  await openEditor();
+});
+async function openEditor(){
+  $("login").style.display="none";$("editor").style.display="block";
+  await loadSettings();
+}
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("editor").style.display="none";$("login").style.display="block";$("password").value="";});
+$("saveBtn").addEventListener("click",async()=>{
+  const {data:{user}}=await db.auth.getUser();
+  if(user?.email?.toLowerCase()!==ADMIN_EMAIL){showStatus("saveStatus","Sessão administrativa inválida. Entre novamente.",true);return;}
+  const settings={};
+  Object.keys(defaults).forEach(k=>settings[k]=$(k).value);
+  const {error}=await db.from("site_settings").upsert({id:"global",settings,updated_at:new Date().toISOString()},{onConflict:"id"});
+  if(error){showStatus("saveStatus","Erro ao salvar: "+error.message,true);return;}
+  showStatus("saveStatus","Personalização salva com sucesso!");
+});
+const {data:{session}}=await db.auth.getSession();
+if(session?.user?.email?.toLowerCase()===ADMIN_EMAIL){await openEditor();}
+</script>
+</body>
+</html>
