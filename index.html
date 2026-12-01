@@ -414,5 +414,32 @@ carregarProdutos();
 
 </script>
 
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const db = createClient(
+  "https://hsqsihwfglgewqpcezye.supabase.co",
+  "sb_publishable_WyH51uYRx-M0AKexAYNTPg_S-goVLlx"
+);
+(async()=>{
+  const {data,error}=await db.from("site_settings").select("settings").eq("id","global").maybeSingle();
+  if(error){console.warn("PageForge settings:",error.message);return;}
+  const s=data?.settings;
+  if(!s)return;
+  const setText=(selector,value)=>{const el=document.querySelector(selector);if(el&&typeof value==="string")el.textContent=value;};
+  setText(".hero h1",s.siteTitle);
+  setText(".hero p",s.siteSubtitle);
+  setText("header .badge",s.badgeText);
+  setText(".section-title",s.sectionTitle);
+  const style=document.createElement("style");
+  style.textContent=`
+    body{background:${/^#[0-9a-fA-F]{6}$/.test(s.backgroundColor||"")?s.backgroundColor:"#0b1020"} !important;font-family:${["Inter, Arial, sans-serif","Arial, Helvetica, sans-serif","Georgia, serif","'Trebuchet MS', sans-serif","Verdana, sans-serif"].includes(s.fontFamily)?s.fontFamily:"Inter, Arial, sans-serif"} !important}
+    .logo span,.product-card:hover{border-color:${/^#[0-9a-fA-F]{6}$/.test(s.primaryColor||"")?s.primaryColor:"#6d7cff"}}
+    .logo span{color:${/^#[0-9a-fA-F]{6}$/.test(s.primaryColor||"")?s.primaryColor:"#6d7cff"}}
+  `;
+  document.head.appendChild(style);
+})();
+</script>
+
 </body>
 </html>
