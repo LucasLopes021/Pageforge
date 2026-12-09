@@ -31,6 +31,35 @@ main{min-width:0;padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:1
 @media(prefers-reduced-motion:reduce){.ambient-bg:before,.ambient-bg:after{animation:none}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{padding:14px 12px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:3px 7px}.eyebrow,.sidebar-foot{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav button{white-space:nowrap;padding:10px 12px;font-size:12px}.nav .ico{font-size:15px}.topbar{margin-bottom:24px}.grid{grid-template-columns:1fr 1fr}.mobile-brand{display:block}}
 @media(max-width:520px){main{padding:22px 15px 40px}.grid,.modules{grid-template-columns:1fr}.metric{padding:16px}.metric strong{font-size:24px}.topbar{align-items:flex-start}.status{font-size:10px}}
+
+.compact-mode .metric,.compact-mode .panel,.compact-mode .module{padding:14px}.compact-mode .grid,.compact-mode .modules{gap:9px}.compact-mode .panel{margin-top:11px}
+/* Personalização visual */
+body.no-ambient .ambient-bg{display:none}
+body.no-ambient{background:var(--custom-bg,#080811)}
+body{--custom-text:var(--text)}
+body.custom-text{color:var(--custom-text)}
+.settings-trigger{width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:rgba(25,25,43,.82);color:#eeeaff;font-size:19px;transition:.2s}
+.settings-trigger:hover{border-color:var(--purple);background:#292044;transform:rotate(25deg)}
+.settings-overlay{position:fixed;inset:0;z-index:20;background:rgba(3,3,10,.58);backdrop-filter:blur(5px);display:none;justify-content:flex-end}
+.settings-overlay.open{display:flex}
+.settings-panel{width:min(410px,100%);height:100%;overflow:auto;background:#10101d;border-left:1px solid #34304e;box-shadow:-20px 0 70px rgba(0,0,0,.38);padding:25px;color:#f5f4ff}
+.settings-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.settings-head h2{font-size:20px;margin:0}
+.settings-close{width:34px;height:34px;border:1px solid #34304e;border-radius:10px;background:#1b1b2c;color:#fff;font-size:20px}
+.settings-intro{font-size:12px;line-height:1.6;color:#aaa8c2;margin:0 0 22px}
+.settings-group{border-top:1px solid #292943;padding:18px 0}
+.settings-group h3{font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:#b9b2df;margin:0 0 14px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:13px 0}
+.setting-row label{font-size:13px;color:#e8e6f5}
+.setting-row small{display:block;color:#8e8ca8;font-size:10px;margin-top:3px}
+.settings-panel input[type=color]{width:44px;height:34px;padding:3px;border:1px solid #393653;border-radius:9px;background:#1a1a2a}
+.settings-panel select{max-width:175px;background:#1a1a2a;color:#f5f4ff;border:1px solid #393653;border-radius:9px;padding:9px;font:12px Arial}
+.settings-panel input[type=checkbox]{width:18px;height:18px;accent-color:#9367ff}
+.settings-actions{display:flex;gap:9px;margin-top:18px}
+.settings-actions button{flex:1;border-radius:10px;padding:11px;border:1px solid #393653;background:#1a1a2a;color:#eeeaff;font-weight:700;font-size:12px}
+.settings-actions .save-settings{background:linear-gradient(110deg,#9367ff,#4778ff);border:0;color:white}
+@media(max-width:520px){.settings-panel{padding:21px 18px}.top-actions{gap:7px}.settings-trigger{width:36px;height:36px}}
+
 </style>
 </head>
 <body>
@@ -55,7 +84,7 @@ main{min-width:0;padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:1
   <div class="sidebar-foot"><strong>Projeto em construção</strong><p>O PageForge será um painel privado para organizar produtos, integrações e divulgação.</p></div>
 </aside>
 <main>
-  <div class="topbar"><div class="crumb"><span class="mobile-brand">PageForge / </span>Área administrativa</div><div class="top-actions"><span class="status">● Estrutura inicial</span></div></div>
+  <div class="topbar"><div class="crumb"><span class="mobile-brand">PageForge / </span>Área administrativa</div><div class="top-actions"><span class="status">● Estrutura inicial</span><button class="settings-trigger" id="openSettings" type="button" aria-label="Abrir personalização visual" title="Personalizar aparência">⚙</button></div></div>
 
   <section id="inicio" class="section active">
     <div class="heading"><h1>Visão geral</h1><p>Seu centro de controle para produtos, lojas e divulgação. As integrações serão ativadas por etapas.</p></div>
@@ -165,17 +194,127 @@ main{min-width:0;padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:1
   </section>
 </main>
 </div>
+
+<div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
+  <aside class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-head"><h2 id="settingsTitle">Personalizar PageForge</h2><button class="settings-close" id="closeSettings" type="button" aria-label="Fechar">×</button></div>
+    <p class="settings-intro">Ajuste a aparência do painel. As escolhas ficam salvas neste dispositivo e podem ser alteradas quando quiser.</p>
+    <div class="settings-group">
+      <h3>Fundo e ambiente</h3>
+      <div class="setting-row"><div><label for="animatedBackground">Fundo animado</label><small>Partículas e luzes roxas e azuis</small></div><input id="animatedBackground" type="checkbox" checked></div>
+      <div class="setting-row"><div><label for="backgroundStyle">Estilo do fundo</label><small>Escolha a atmosfera do painel</small></div><select id="backgroundStyle"><option value="space">Espacial</option><option value="purple">Roxo intenso</option><option value="blue">Azul profundo</option><option value="black">Preto discreto</option></select></div>
+    </div>
+    <div class="settings-group">
+      <h3>Cores gerais</h3>
+      <div class="setting-row"><label for="textColor">Cor principal das letras</label><input id="textColor" type="color" value="#f5f4ff"></div>
+      <div class="setting-row"><label for="mutedColor">Cor dos textos secundários</label><input id="mutedColor" type="color" value="#a3a2bd"></div>
+      <div class="setting-row"><label for="accentColor">Cor de destaque</label><input id="accentColor" type="color" value="#9367ff"></div>
+    </div>
+    <div class="settings-group">
+      <h3>Cor de cada aba</h3>
+      <div class="setting-row"><div><label for="tabPicker">Escolher aba</label><small>A cor será aplicada ao nome e ao título da seção</small></div><select id="tabPicker"><option value="inicio">Visão geral</option><option value="produtos">Produtos</option><option value="mercadolivre">Mercado Livre</option><option value="shopee">Shopee</option><option value="amazon">Amazon</option><option value="shein">SHEIN</option><option value="bot">Bot e automações</option><option value="ia">Estúdio IA</option><option value="campanhas">Campanhas</option><option value="relatorios">Relatórios</option><option value="config">Configurações</option></select></div>
+      <div class="setting-row"><label for="tabColor">Cor da aba selecionada</label><input id="tabColor" type="color" value="#b7b5ce"></div>
+    </div>
+    <div class="settings-group">
+      <h3>Detalhes</h3>
+      <div class="setting-row"><div><label for="compactMode">Visual compacto</label><small>Reduz um pouco os espaços entre os cartões</small></div><input id="compactMode" type="checkbox"></div>
+    </div>
+    <div class="settings-actions"><button id="resetSettings" type="button">Restaurar padrão</button><button class="save-settings" id="saveSettings" type="button">Salvar aparência</button></div>
+  </aside>
+</div>
+
 <script>
+const appearanceDefaults={animatedBackground:true,backgroundStyle:'space',textColor:'#f5f4ff',mutedColor:'#a3a2bd',accentColor:'#9367ff',compactMode:false,tabColors:{}};
+let appearance={...appearanceDefaults,tabColors:{}};
+const $=id=>document.getElementById(id);
+function loadAppearance(){
+  try{const saved=JSON.parse(localStorage.getItem('pageforgeAppearance')||'{}');appearance={...appearanceDefaults,...saved,tabColors:saved.tabColors||{}};}catch(e){appearance={...appearanceDefaults,tabColors:{}};}
+  applyAppearance();
+  syncAppearanceControls();
+}
+function applyAppearance(){
+  document.body.classList.toggle('no-ambient',!appearance.animatedBackground);
+  document.documentElement.style.setProperty('--text',appearance.textColor);
+  document.documentElement.style.setProperty('--muted',appearance.mutedColor);
+  document.documentElement.style.setProperty('--purple',appearance.accentColor);
+  document.documentElement.style.setProperty('--custom-bg',appearance.backgroundStyle==='black'?'#050507':appearance.backgroundStyle==='purple'?'#100819':appearance.backgroundStyle==='blue'?'#07101d':'#080811');
+  const ambient=document.querySelector('.ambient-bg');
+  const backgrounds={
+    space:'radial-gradient(ellipse at 76% 8%,rgba(91,62,173,.28),transparent 42%),radial-gradient(ellipse at 12% 82%,rgba(37,87,190,.2),transparent 38%),#080811',
+    purple:'radial-gradient(ellipse at 76% 8%,rgba(142,65,220,.38),transparent 45%),radial-gradient(ellipse at 12% 82%,rgba(90,37,140,.25),transparent 40%),#100819',
+    blue:'radial-gradient(ellipse at 76% 8%,rgba(45,105,220,.34),transparent 45%),radial-gradient(ellipse at 12% 82%,rgba(25,75,150,.25),transparent 40%),#07101d',
+    black:'#050507'
+  };
+  if(ambient)ambient.style.background=backgrounds[appearance.backgroundStyle]||backgrounds.space;
+  document.querySelectorAll('.nav button[data-section]').forEach(button=>{
+    const color=appearance.tabColors[button.dataset.section];
+    button.style.color=color||'';
+    const section=$(button.dataset.section);
+    const title=section?.querySelector('.heading h1');
+    if(title)title.style.color=color||'';
+  });
+  document.body.classList.toggle('compact-mode',!!appearance.compactMode);
+}
+function syncAppearanceControls(){
+  $('animatedBackground').checked=!!appearance.animatedBackground;
+  $('backgroundStyle').value=appearance.backgroundStyle;
+  $('textColor').value=appearance.textColor;
+  $('mutedColor').value=appearance.mutedColor;
+  $('accentColor').value=appearance.accentColor;
+  $('compactMode').checked=!!appearance.compactMode;
+  updateTabColorControl();
+}
+function updateTabColorControl(){
+  $('tabColor').value=appearance.tabColors[$('tabPicker').value]||'#b7b5ce';
+}
+function readControls(){
+  appearance.animatedBackground=$('animatedBackground').checked;
+  appearance.backgroundStyle=$('backgroundStyle').value;
+  appearance.textColor=$('textColor').value;
+  appearance.mutedColor=$('mutedColor').value;
+  appearance.accentColor=$('accentColor').value;
+  appearance.compactMode=$('compactMode').checked;
+  const tab=$('tabPicker').value;
+  const color=$('tabColor').value;
+  if(color.toLowerCase()==='#b7b5ce')delete appearance.tabColors[tab];
+  else appearance.tabColors[tab]=color;
+}
+function saveAppearance(){
+  readControls();
+  try{localStorage.setItem('pageforgeAppearance',JSON.stringify(appearance));}catch(e){}
+  applyAppearance();
+  closeSettings();
+}
+function openSettings(){
+  $('settingsOverlay').classList.add('open');
+  $('settingsOverlay').setAttribute('aria-hidden','false');
+}
+function closeSettings(){
+  $('settingsOverlay').classList.remove('open');
+  $('settingsOverlay').setAttribute('aria-hidden','true');
+}
 document.querySelectorAll('.nav button').forEach(button=>{
   button.addEventListener('click',()=>{
     document.querySelectorAll('.nav button').forEach(item=>item.classList.remove('active'));
     document.querySelectorAll('.section').forEach(section=>section.classList.remove('active'));
     button.classList.add('active');
     const target=document.getElementById(button.dataset.section);
-    if(target) target.classList.add('active');
+    if(target)target.classList.add('active');
     window.scrollTo({top:0,behavior:'smooth'});
   });
 });
+$('openSettings').addEventListener('click',openSettings);
+$('closeSettings').addEventListener('click',closeSettings);
+$('settingsOverlay').addEventListener('click',event=>{if(event.target===$('settingsOverlay'))closeSettings();});
+$('tabPicker').addEventListener('change',updateTabColorControl);
+$('saveSettings').addEventListener('click',saveAppearance);
+$('resetSettings').addEventListener('click',()=>{
+  appearance={...appearanceDefaults,tabColors:{}};
+  try{localStorage.removeItem('pageforgeAppearance');}catch(e){}
+  applyAppearance();syncAppearanceControls();closeSettings();
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSettings();});
+loadAppearance();
 </script>
 </body>
 </html>
