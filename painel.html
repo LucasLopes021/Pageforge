@@ -422,8 +422,9 @@ document.querySelectorAll('.nav button').forEach(button=>{
     window.scrollTo({top:0,behavior:'smooth'});
   });
 });
-$('mobileMenuToggle').addEventListener('click',()=>{const open=$('.sidebar').classList.toggle('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded',String(open));$('mobileMenuToggle').innerHTML=open?'✕ <span>Fechar</span>':'☰ <span>Menu</span>';});
-document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{if(window.matchMedia('(max-width: 800px)').matches){$('.sidebar').classList.remove('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded','false');$('mobileMenuToggle').innerHTML='☰ <span>Menu</span>';}}));
+const sidebarElement=document.querySelector('.sidebar');
+$('mobileMenuToggle').addEventListener('click',()=>{const open=sidebarElement.classList.toggle('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded',String(open));$('mobileMenuToggle').innerHTML=open?'✕ <span>Fechar</span>':'☰ <span>Menu</span>';});
+document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{if(window.matchMedia('(max-width: 800px)').matches){sidebarElement.classList.remove('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded','false');$('mobileMenuToggle').innerHTML='☰ <span>Menu</span>';}}));
 $('openSettings').addEventListener('click',openSettings);
 $('chooseBackgroundImage').addEventListener('click',()=>$('backgroundImageFile').click());
 $('chooseBackgroundVideo').addEventListener('click',()=>$('backgroundVideoFile').click());
