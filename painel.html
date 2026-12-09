@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090912">
+<title>PageForge — Central de Controle</title>
+<style>
+:root{--bg:#080811;--panel:#11111e;--panel2:#171729;--line:#292943;--text:#f5f4ff;--muted:#a3a2bd;--purple:#9367ff;--blue:#4778ff;--green:#55d69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#25204b 0,transparent 32%),var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif;min-height:100vh}
+button,a{font:inherit}button{cursor:pointer}.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.sidebar{background:rgba(10,10,19,.94);border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:26px}
+.brand{font-size:23px;font-weight:900;letter-spacing:-.8px;padding:0 12px}.brand span{color:var(--purple)}.eyebrow{font-size:10px;letter-spacing:1.5px;color:#777691;font-weight:800;padding:0 12px;margin-bottom:-14px}
+.nav{display:grid;gap:6px}.nav button{border:1px solid transparent;background:transparent;color:#b7b5ce;text-align:left;padding:12px;border-radius:11px;display:flex;align-items:center;gap:12px;transition:.18s}.nav button:hover{background:#171729;color:white}.nav button.active{background:linear-gradient(100deg,#302456,#1c2450);border-color:#514080;color:#fff}.nav .ico{width:22px;text-align:center;font-size:17px}
+.sidebar-foot{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:13px;background:#10101a}.sidebar-foot strong{font-size:12px}.sidebar-foot p{font-size:11px;line-height:1.5;color:var(--muted);margin:7px 0 0}
+main{min-width:0;padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}.crumb{font-size:12px;color:var(--muted)}.top-actions{display:flex;gap:9px;align-items:center}.status{font-size:11px;color:#c9c1ff;background:#211b39;border:1px solid #493a70;border-radius:30px;padding:8px 11px}
+.mobile-brand{display:none}.heading{margin-bottom:24px}.heading h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1px;margin:0 0 8px}.heading p{margin:0;color:var(--muted);line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.metric,.panel,.module{background:linear-gradient(145deg,#151526,#10101a);border:1px solid var(--line);border-radius:17px;padding:20px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:27px;margin-top:12px}.metric .hint{font-size:11px;color:#85839f;margin-top:5px}
+.panel{margin-top:17px}.panel h2{font-size:17px;margin:0 0 7px}.sub{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 18px}
+.modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.module{display:flex;gap:14px;align-items:flex-start;padding:17px}.module .bigico{width:42px;height:42px;display:grid;place-items:center;background:#24203c;border-radius:12px;font-size:20px;flex-shrink:0}.module h3{margin:1px 0 6px;font-size:14px}.module p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.tag{display:inline-block;margin-top:10px;font-size:10px;color:#c7b9ff;background:#292044;border-radius:20px;padding:5px 8px}
+.action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:white;background:linear-gradient(110deg,var(--purple),var(--blue));border:0;border-radius:10px;padding:11px 15px;font-size:12px;font-weight:800}.action.secondary{background:#1a1a2b;border:1px solid var(--line);color:#e5e2ff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.notice{border:1px solid #3a345a;background:#17152a;color:#c8c3e4;border-radius:12px;padding:14px;font-size:12px;line-height:1.6;margin-top:16px}
+.section{display:none}.section.active{display:block}.list{display:grid;gap:9px}.list-item{padding:13px 14px;border:1px solid var(--line);background:#10101a;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:12px}.list-item span{font-size:13px}.list-item small{color:var(--muted);font-size:11px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{padding:14px 12px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:3px 7px}.eyebrow,.sidebar-foot{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav button{white-space:nowrap;padding:10px 12px;font-size:12px}.nav .ico{font-size:15px}.topbar{margin-bottom:24px}.grid{grid-template-columns:1fr 1fr}.mobile-brand{display:block}}
+@media(max-width:520px){main{padding:22px 15px 40px}.grid,.modules{grid-template-columns:1fr}.metric{padding:16px}.metric strong{font-size:24px}.topbar{align-items:flex-start}.status{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">Page<span>Forge</span></div>
+  <div class="eyebrow">CENTRAL DE CONTROLE</div>
+  <nav class="nav" aria-label="Navegação principal">
+    <button class="active" data-section="inicio"><span class="ico">⌂</span>Visão geral</button>
+    <button data-section="produtos"><span class="ico">▦</span>Produtos</button>
+    <button data-section="lojas"><span class="ico">▣</span>Lojas</button>
+    <button data-section="bot"><span class="ico">◈</span>Bot e automações</button>
+    <button data-section="ia"><span class="ico">✦</span>Estúdio IA</button>
+    <button data-section="campanhas"><span class="ico">↗</span>Campanhas</button>
+    <button data-section="relatorios"><span class="ico">▤</span>Relatórios</button>
+    <button data-section="config"><span class="ico">⚙</span>Configurações</button>
+  </nav>
+  <div class="sidebar-foot"><strong>Projeto em construção</strong><p>O PageForge será um painel privado para organizar produtos, integrações e divulgação.</p></div>
+</aside>
+<main>
+  <div class="topbar"><div class="crumb"><span class="mobile-brand">PageForge / </span>Área administrativa</div><div class="top-actions"><span class="status">● Estrutura inicial</span></div></div>
+
+  <section id="inicio" class="section active">
+    <div class="heading"><h1>Visão geral</h1><p>Seu centro de controle para produtos, lojas e divulgação. As integrações serão ativadas por etapas.</p></div>
+    <div class="grid">
+      <div class="metric"><small>Produtos cadastrados</small><strong>—</strong><div class="hint">Aguardando conexão com a base de produtos</div></div>
+      <div class="metric"><small>Plataformas conectadas</small><strong>0</strong><div class="hint">Nenhuma integração ativada ainda</div></div>
+      <div class="metric"><small>Campanhas ativas</small><strong>0</strong><div class="hint">As campanhas aparecerão aqui</div></div>
+    </div>
+    <div class="panel"><h2>Áreas do PageForge</h2><p class="sub">Cada área terá uma função específica. Primeiro montamos a estrutura; depois conectamos os serviços reais.</p>
+      <div class="modules">
+        <div class="module"><div class="bigico">▦</div><div><h3>Produtos</h3><p>Cadastre, edite e organize ofertas de diferentes lojas.</p><span class="tag">Gerenciamento</span></div></div>
+        <div class="module"><div class="bigico">▣</div><div><h3>Lojas</h3><p>Centralize integrações com Mercado Livre, Shopee, Amazon e SHEIN.</p><span class="tag">Integrações futuras</span></div></div>
+        <div class="module"><div class="bigico">◈</div><div><h3>Bot e automações</h3><p>Prepare fluxos para receber produtos, gerar links e divulgar ofertas.</p><span class="tag">Automação futura</span></div></div>
+        <div class="module"><div class="bigico">✦</div><div><h3>Estúdio IA</h3><p>Crie ideias de anúncios, imagens, vídeos e textos promocionais.</p><span class="tag">IA futura</span></div></div>
+      </div>
+    </div>
+    <div class="notice">Importante: esta primeira versão é a estrutura visual do painel. Ela ainda não publica produtos, não envia mensagens e não está conectada às lojas ou à IA.</div>
+  </section>
+
+  <section id="produtos" class="section">
+    <div class="heading"><h1>Produtos</h1><p>Gerencie o catálogo de ofertas que alimentará as campanhas e o bot.</p></div>
+    <div class="panel"><h2>Gerenciador atual</h2><p class="sub">A área atual de cadastro continua separada enquanto preparamos a integração com a base central.</p><a class="action" href="admin.html">Abrir cadastro de produtos ↗</a></div>
+    <div class="panel"><h2>Próximas funções</h2><div class="list"><div class="list-item"><span>Cadastro e edição de produtos</span><small>Atual</small></div><div class="list-item"><span>Importação por link de loja</span><small>Planejado</small></div><div class="list-item"><span>Controle de preço e disponibilidade</span><small>Planejado</small></div><div class="list-item"><span>Links de afiliado por plataforma</span><small>Planejado</small></div></div></div>
+  </section>
+
+  <section id="lojas" class="section">
+    <div class="heading"><h1>Lojas e integrações</h1><p>Conectaremos as plataformas uma por vez, usando APIs e permissões oficiais quando disponíveis.</p></div>
+    <div class="modules">
+      <div class="module"><div class="bigico">🛒</div><div><h3>Mercado Livre</h3><p>Produtos, links, catálogo e recursos permitidos pela API.</p><span class="tag">Não conectado</span></div></div>
+      <div class="module"><div class="bigico">🧡</div><div><h3>Shopee</h3><p>Catálogo e links de afiliado, conforme acesso disponível.</p><span class="tag">Não conectado</span></div></div>
+      <div class="module"><div class="bigico">📦</div><div><h3>Amazon</h3><p>Organização de produtos e links do programa de associados.</p><span class="tag">Não conectado</span></div></div>
+      <div class="module"><div class="bigico">◇</div><div><h3>SHEIN</h3><p>Organização de ofertas e links de afiliado.</p><span class="tag">Não conectado</span></div></div>
+    </div>
+    <div class="notice">A publicação automática de anúncios depende de autorização e dos recursos liberados por cada plataforma. Link de afiliado e anúncio de vendedor são operações diferentes.</div>
+  </section>
+
+  <section id="bot" class="section">
+    <div class="heading"><h1>Bot e automações</h1><p>O assistente operacional que poderá trabalhar com os produtos cadastrados no PageForge.</p></div>
+    <div class="panel"><h2>Fluxos planejados</h2><div class="list"><div class="list-item"><span>Receber produtos do PageForge</span><small>Planejado</small></div><div class="list-item"><span>Preparar textos e links de divulgação</span><small>Planejado</small></div><div class="list-item"><span>Publicar em canais autorizados</span><small>Planejado</small></div><div class="list-item"><span>Verificar preço e disponibilidade</span><small>Planejado</small></div></div></div>
+  </section>
+
+  <section id="ia" class="section">
+    <div class="heading"><h1>Estúdio IA</h1><p>Uma área para preparar materiais publicitários sem precisar criar tudo manualmente.</p></div>
+    <div class="modules">
+      <div class="module"><div class="bigico">🖼</div><div><h3>Imagens de anúncio</h3><p>Artes promocionais a partir das informações do produto.</p><span class="tag">Planejado</span></div></div>
+      <div class="module"><div class="bigico">▶</div><div><h3>Vídeos curtos</h3><p>Roteiros e vídeos verticais para redes sociais.</p><span class="tag">Planejado</span></div></div>
+      <div class="module"><div class="bigico">✎</div><div><h3>Textos e legendas</h3><p>Descrições, chamadas e variações de copy.</p><span class="tag">Planejado</span></div></div>
+      <div class="module"><div class="bigico">◉</div><div><h3>Variações de campanha</h3><p>Adapte uma oferta para diferentes públicos e canais.</p><span class="tag">Planejado</span></div></div>
+    </div>
+  </section>
+
+  <section id="campanhas" class="section">
+    <div class="heading"><h1>Campanhas</h1><p>Organize quais produtos serão divulgados, em quais canais e em que período.</p></div>
+    <div class="panel"><h2>Nenhuma campanha criada</h2><p class="sub">Quando o catálogo e o bot estiverem conectados, poderemos montar campanhas e acompanhar o status de cada publicação.</p></div>
+  </section>
+
+  <section id="relatorios" class="section">
+    <div class="heading"><h1>Relatórios</h1><p>Acompanhe cliques, vendas e comissões sem misturar estimativas com resultados confirmados.</p></div>
+    <div class="panel"><h2>Dados ainda não disponíveis</h2><p class="sub">Os indicadores serão exibidos quando as plataformas ou ferramentas de rastreamento fornecerem dados reais.</p></div>
+  </section>
+
+  <section id="config" class="section">
+    <div class="heading"><h1>Configurações</h1><p>Preferências e conexões do seu painel privado.</p></div>
+    <div class="panel"><h2>Configurações do sistema</h2><div class="list"><div class="list-item"><span>Perfil e acesso do administrador</span><small>Planejado</small></div><div class="list-item"><span>Preferências visuais</span><small>Planejado</small></div><div class="list-item"><span>Conexões e chaves de API</span><small>Planejado</small></div><div class="list-item"><span>Regras de automação e aprovação</span><small>Planejado</small></div></div></div>
+  </section>
+</main>
+</div>
+<script>
+document.querySelectorAll('.nav button').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('.nav button').forEach(item=>item.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(section=>section.classList.remove('active'));
+    button.classList.add('active');
+    const target=document.getElementById(button.dataset.section);
+    if(target) target.classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
