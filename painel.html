@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
 .ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 76% 8%,rgba(91,62,173,.22),transparent 42%),radial-gradient(ellipse at 12% 82%,rgba(37,87,190,.16),transparent 38%),#080811}
-.ambient-bg .background-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(18px);transform:scale(1.08);opacity:0;display:none}.ambient-bg .background-fill.visible{display:block;opacity:.48}
+.ambient-bg .background-fill{position:absolute!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;filter:blur(24px)!important;transform:scale(1.12)!important;opacity:0;display:none;pointer-events:none}.ambient-bg .background-fill.visible{display:block!important;opacity:.72!important;z-index:0!important}.ambient-bg #customBackgroundImage,.ambient-bg #customBackgroundVideo{z-index:1;object-position:center center!important}
 .ambient-bg #customBackgroundImage,.ambient-bg #customBackgroundVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.48;display:none}.ambient-bg #customBackgroundImage.visible,.ambient-bg #customBackgroundVideo.visible{display:block}.ambient-bg:before{content:"";position:absolute;width:58vw;height:58vw;min-width:420px;min-height:420px;top:-28vw;right:-12vw;border-radius:50%;background:radial-gradient(circle,rgba(126,83,255,.22) 0,rgba(74,91,214,.10) 35%,transparent 70%);filter:blur(18px);animation:orbFloat 19s ease-in-out infinite alternate}
 .ambient-bg:after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(190,179,255,.58) 1px,transparent 1.8px),radial-gradient(circle,rgba(95,150,255,.48) 1px,transparent 1.8px);background-size:113px 113px,167px 167px;background-position:0 0,48px 62px;opacity:.22;animation:particleDrift 38s linear infinite}
 @keyframes orbFloat{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-9vw,11vh,0) scale(1.18)}}
@@ -318,6 +318,7 @@ function fitBackgroundMedia(){
   ['customBackgroundImage','customBackgroundVideo','backgroundFillImage','backgroundFillVideo'].forEach(id=>{
     const media=$(id),fill=id.startsWith('backgroundFill');
     media.style.setProperty('width','100vw','important');
+    media.style.setProperty('height','100vh','important');
     media.style.setProperty('height','100dvh','important');
     media.style.setProperty('max-width','none','important');
     media.style.setProperty('max-height','none','important');
