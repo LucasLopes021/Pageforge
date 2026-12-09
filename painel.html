@@ -7,9 +7,15 @@
 <title>PageForge — Central de Controle</title>
 <style>
 :root{--bg:#080811;--panel:#11111e;--panel2:#171729;--line:#292943;--text:#f5f4ff;--muted:#a3a2bd;--purple:#9367ff;--blue:#4778ff;--green:#55d69a}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#25204b 0,transparent 32%),var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif;min-height:100vh}
-button,a{font:inherit}button{cursor:pointer}.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
-.sidebar{background:rgba(10,10,19,.94);border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:26px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+.ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 76% 8%,rgba(91,62,173,.22),transparent 42%),radial-gradient(ellipse at 12% 82%,rgba(37,87,190,.16),transparent 38%),#080811}
+.ambient-bg:before{content:"";position:absolute;width:58vw;height:58vw;min-width:420px;min-height:420px;top:-28vw;right:-12vw;border-radius:50%;background:radial-gradient(circle,rgba(126,83,255,.22) 0,rgba(74,91,214,.10) 35%,transparent 70%);filter:blur(18px);animation:orbFloat 19s ease-in-out infinite alternate}
+.ambient-bg:after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(190,179,255,.58) 1px,transparent 1.8px),radial-gradient(circle,rgba(95,150,255,.48) 1px,transparent 1.8px);background-size:113px 113px,167px 167px;background-position:0 0,48px 62px;opacity:.22;animation:particleDrift 38s linear infinite}
+@keyframes orbFloat{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-9vw,11vh,0) scale(1.18)}}
+@keyframes particleDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-55px,38px,0)}}
+button,a{font:inherit}button{cursor:pointer}.layout{position:relative;z-index:1;display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.sidebar{background:rgba(10,10,19,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:26px}
 .brand{font-size:23px;font-weight:900;letter-spacing:-.8px;padding:0 12px}.brand span{color:var(--purple)}.eyebrow{font-size:10px;letter-spacing:1.5px;color:#777691;font-weight:800;padding:0 12px;margin-bottom:-14px}
 .nav{display:grid;gap:6px}.nav button{border:1px solid transparent;background:transparent;color:#b7b5ce;text-align:left;padding:12px;border-radius:11px;display:flex;align-items:center;gap:12px;transition:.18s}.nav button:hover{background:#171729;color:white}.nav button.active{background:linear-gradient(100deg,#302456,#1c2450);border-color:#514080;color:#fff}.nav .ico{width:22px;text-align:center;font-size:17px}
 .sidebar-foot{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:13px;background:#10101a}.sidebar-foot strong{font-size:12px}.sidebar-foot p{font-size:11px;line-height:1.5;color:var(--muted);margin:7px 0 0}
@@ -22,11 +28,13 @@ main{min-width:0;padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:1
 .action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:white;background:linear-gradient(110deg,var(--purple),var(--blue));border:0;border-radius:10px;padding:11px 15px;font-size:12px;font-weight:800}.action.secondary{background:#1a1a2b;border:1px solid var(--line);color:#e5e2ff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
 .notice{border:1px solid #3a345a;background:#17152a;color:#c8c3e4;border-radius:12px;padding:14px;font-size:12px;line-height:1.6;margin-top:16px}
 .section{display:none}.section.active{display:block}.list{display:grid;gap:9px}.list-item{padding:13px 14px;border:1px solid var(--line);background:#10101a;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:12px}.list-item span{font-size:13px}.list-item small{color:var(--muted);font-size:11px}
+@media(prefers-reduced-motion:reduce){.ambient-bg:before,.ambient-bg:after{animation:none}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{padding:14px 12px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:3px 7px}.eyebrow,.sidebar-foot{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav button{white-space:nowrap;padding:10px 12px;font-size:12px}.nav .ico{font-size:15px}.topbar{margin-bottom:24px}.grid{grid-template-columns:1fr 1fr}.mobile-brand{display:block}}
 @media(max-width:520px){main{padding:22px 15px 40px}.grid,.modules{grid-template-columns:1fr}.metric{padding:16px}.metric strong{font-size:24px}.topbar{align-items:flex-start}.status{font-size:10px}}
 </style>
 </head>
 <body>
+<div class="ambient-bg" aria-hidden="true"></div>
 <div class="layout">
 <aside class="sidebar">
   <div class="brand">Page<span>Forge</span></div>
