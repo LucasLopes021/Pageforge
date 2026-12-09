@@ -59,6 +59,9 @@ body.custom-text{color:var(--custom-text)}
 .settings-actions button{flex:1;border-radius:10px;padding:11px;border:1px solid #393653;background:#1a1a2a;color:#eeeaff;font-weight:700;font-size:12px}
 .settings-actions .save-settings{background:linear-gradient(110deg,#9367ff,#4778ff);border:0;color:white}
 @media(max-width:520px){.settings-panel{padding:21px 18px}.top-actions{gap:7px}.settings-trigger{width:36px;height:36px}}
+/* Em telas verticais, mostrar a mídia inteira sem cortar a imagem ou o vídeo */
+@media(orientation:portrait){.ambient-bg #customBackgroundImage.visible,.ambient-bg #customBackgroundVideo.visible{object-fit:contain;background:#080811;opacity:.82}}
+
 
 </style>
 </head>
