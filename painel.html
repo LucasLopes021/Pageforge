@@ -312,6 +312,20 @@ async function deleteBackgroundBlob(){
   });
   db.close();
 }
+function fitBackgroundMedia(){
+  const portrait=window.matchMedia('(orientation: portrait)').matches;
+  ['customBackgroundImage','customBackgroundVideo'].forEach(id=>{
+    const media=$(id);
+    media.style.setProperty('width','100vw','important');
+    media.style.setProperty('height','100dvh','important');
+    media.style.setProperty('max-width','none','important');
+    media.style.setProperty('max-height','none','important');
+    media.style.setProperty('object-fit',portrait?'contain':'cover','important');
+    media.style.setProperty('object-position','center center','important');
+    media.style.setProperty('background','#080811','important');
+    media.style.setProperty('opacity',portrait?'1':'.58','important');
+  });
+}
 function showBackgroundBlob(blob,type){
   const img=$('customBackgroundImage'),video=$('customBackgroundVideo');
   if(backgroundObjectUrl)URL.revokeObjectURL(backgroundObjectUrl);
@@ -319,6 +333,7 @@ function showBackgroundBlob(blob,type){
   img.classList.remove('visible');video.classList.remove('visible');
   video.pause();video.removeAttribute('src');video.load();
   if(!blob){$('backgroundMediaStatus').textContent='Nenhum arquivo selecionado';return;}
+  fitBackgroundMedia();
   if(type==='image'){
     img.src=backgroundObjectUrl;img.classList.add('visible');
     $('backgroundMediaStatus').textContent='Foto personalizada aplicada';
@@ -448,6 +463,8 @@ $('resetSettings').addEventListener('click',()=>{
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSettings();});
 loadAppearance();
 loadBackgroundBlob();
+window.addEventListener('resize',fitBackgroundMedia);
+window.addEventListener('orientationchange',()=>setTimeout(fitBackgroundMedia,120));
 </script>
 </body>
 </html>
