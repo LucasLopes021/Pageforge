@@ -78,7 +78,21 @@ body.custom-text{color:var(--custom-text)}
 .settings-trigger{width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:rgba(25,25,43,.82);color:#eeeaff;font-size:19px;transition:.2s}
 .settings-trigger:hover{border-color:var(--purple);background:#292044;transform:rotate(25deg)}
 .settings-overlay{position:fixed;inset:0;z-index:20;background:rgba(3,3,10,.58);backdrop-filter:blur(5px);display:none;justify-content:flex-end}
-.settings-overlay.open{display:flex}
+.settings-overlay.open{display:flex;animation:overlayFadeIn .22s ease both}
+.settings-panel{animation:panelSlideIn .28s cubic-bezier(.2,.75,.25,1) both}
+@keyframes overlayFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes panelSlideIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+@keyframes menuReveal{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:800px){.sidebar.menu-open .nav{animation:menuReveal .22s ease both}}
+/* Transições consistentes nos controles e superfícies */
+button,a,input,select,textarea,.metric,.panel,.module,.list-item,.settings-trigger,.settings-close,.action{
+  transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease,opacity .2s ease;
+}
+.metric,.panel,.module,.list-item{transition:background-color .24s ease,border-color .24s ease,box-shadow .24s ease,transform .24s ease}
+@media(prefers-reduced-motion:reduce){
+  .settings-overlay.open,.settings-panel,.sidebar.menu-open .nav{animation:none}
+  button,a,input,select,textarea,.metric,.panel,.module,.list-item,.settings-trigger,.settings-close,.action{transition:none}
+}
 .settings-panel{width:min(410px,100%);height:100%;overflow:auto;background:#10101d;border-left:1px solid #34304e;box-shadow:-20px 0 70px rgba(0,0,0,.38);padding:25px;color:#f5f4ff}
 .settings-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .settings-head h2{font-size:20px;margin:0}
