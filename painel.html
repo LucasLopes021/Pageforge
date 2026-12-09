@@ -28,7 +28,7 @@ main{min-width:0;padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:1
 .modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.module{display:flex;gap:14px;align-items:flex-start;padding:17px}.module .bigico{width:42px;height:42px;display:grid;place-items:center;background:#24203c;border-radius:12px;font-size:20px;flex-shrink:0}.module h3{margin:1px 0 6px;font-size:14px}.module p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.tag{display:inline-block;margin-top:10px;font-size:10px;color:#c7b9ff;background:#292044;border-radius:20px;padding:5px 8px}
 .action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:white;background:linear-gradient(110deg,var(--purple),var(--blue));border:0;border-radius:10px;padding:11px 15px;font-size:12px;font-weight:800}.action.secondary{background:#1a1a2b;border:1px solid var(--line);color:#e5e2ff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
 .notice{border:1px solid #3a345a;background:#17152a;color:#c8c3e4;border-radius:12px;padding:14px;font-size:12px;line-height:1.6;margin-top:16px}
-.section{display:none}.section.active{display:block;animation:sectionFadeIn .32s ease both}@keyframes sectionFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.section.active{animation:none}}.list{display:grid;gap:9px}.list-item{padding:13px 14px;border:1px solid var(--line);background:#10101a;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:12px}.list-item span{font-size:13px}.list-item small{color:var(--muted);font-size:11px}
+.section{display:none}.section.active{display:block;animation:sectionFadeIn .48s ease both}@keyframes sectionFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.section.active{animation:none}}.list{display:grid;gap:9px}.list-item{padding:13px 14px;border:1px solid var(--line);background:#10101a;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:12px}.list-item span{font-size:13px}.list-item small{color:var(--muted);font-size:11px}
 .sidebar-head{display:block}
 .mobile-menu-toggle{display:none}
 @media(max-width:800px){
@@ -78,12 +78,12 @@ body.custom-text{color:var(--custom-text)}
 .settings-trigger{width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:rgba(25,25,43,.82);color:#eeeaff;font-size:19px;transition:.2s}
 .settings-trigger:hover{border-color:var(--purple);background:#292044;transform:rotate(25deg)}
 .settings-overlay{position:fixed;inset:0;z-index:20;background:rgba(3,3,10,.58);backdrop-filter:blur(5px);display:none;justify-content:flex-end}
-.settings-overlay.open{display:flex;animation:overlayFadeIn .22s ease both}
-.settings-panel{animation:panelSlideIn .28s cubic-bezier(.2,.75,.25,1) both}
+.settings-overlay.open{display:flex;animation:overlayFadeIn .32s ease both}
+.settings-panel{animation:panelSlideIn .4s cubic-bezier(.2,.75,.25,1) both}
 @keyframes overlayFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes panelSlideIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
 @keyframes menuReveal{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:800px){.sidebar.menu-open .nav{animation:menuReveal .22s ease both}}
+@media(max-width:800px){.sidebar.menu-open .nav{animation:menuReveal .32s ease both}}
 /* Transições consistentes nos controles e superfícies */
 button,a,input,select,textarea,.metric,.panel,.module,.list-item,.settings-trigger,.settings-close,.action{
   transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease,opacity .2s ease;
