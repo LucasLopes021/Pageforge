@@ -28,6 +28,42 @@ main{min-width:0;padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:1
 .action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:white;background:linear-gradient(110deg,var(--purple),var(--blue));border:0;border-radius:10px;padding:11px 15px;font-size:12px;font-weight:800}.action.secondary{background:#1a1a2b;border:1px solid var(--line);color:#e5e2ff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
 .notice{border:1px solid #3a345a;background:#17152a;color:#c8c3e4;border-radius:12px;padding:14px;font-size:12px;line-height:1.6;margin-top:16px}
 .section{display:none}.section.active{display:block}.list{display:grid;gap:9px}.list-item{padding:13px 14px;border:1px solid var(--line);background:#10101a;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:12px}.list-item span{font-size:13px}.list-item small{color:var(--muted);font-size:11px}
+.sidebar-head{display:block}
+.mobile-menu-toggle{display:none}
+@media(max-width:800px){
+  .layout{display:block;min-height:100vh}
+  .sidebar{position:relative;padding:12px 14px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}
+  .sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{font-size:21px;padding:2px 4px}
+  .mobile-menu-toggle{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#19182a;color:#f5f4ff;font-size:13px;font-weight:700}
+  .nav{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:5px 0 2px}
+  .sidebar.menu-open .nav{display:grid}
+  .nav button{min-width:0;width:100%;padding:12px 10px;font-size:13px;white-space:normal;line-height:1.25;flex:none}
+  .nav .ico{width:20px;flex:0 0 20px;font-size:15px}
+  main{width:100%;max-width:none;padding:24px 18px 44px}
+  .topbar{margin-bottom:25px}
+  .heading h1{font-size:clamp(26px,6vw,32px)}
+  .heading p{font-size:14px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modules{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  main{padding:20px 14px 36px}
+  .grid{grid-template-columns:1fr}
+  .metric{padding:17px}
+  .metric small{font-size:13px}
+  .metric strong{font-size:26px}
+  .metric .hint{font-size:12px}
+  .panel{padding:17px}
+  .panel h2{font-size:18px}
+  .sub,.module p,.notice{font-size:13px}
+  .module{padding:16px}
+  .module h3{font-size:15px}
+  .module p{line-height:1.55}
+  .topbar{align-items:center}
+  .status{font-size:10px;padding:7px 9px}
+  .nav button{font-size:13px}
+}
 @media(prefers-reduced-motion:reduce){.ambient-bg:before,.ambient-bg:after{animation:none}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{padding:14px 12px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:3px 7px}.eyebrow,.sidebar-foot{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav button{white-space:nowrap;padding:10px 12px;font-size:12px}.nav .ico{font-size:15px}.topbar{margin-bottom:24px}.grid{grid-template-columns:1fr 1fr}.mobile-brand{display:block}}
 @media(max-width:520px){main{padding:22px 15px 40px}.grid,.modules{grid-template-columns:1fr}.metric{padding:16px}.metric strong{font-size:24px}.topbar{align-items:flex-start}.status{font-size:10px}}
@@ -69,9 +105,9 @@ body.custom-text{color:var(--custom-text)}
 <div class="ambient-bg" aria-hidden="true"><img id="customBackgroundImage" alt=""><video id="customBackgroundVideo" muted autoplay loop playsinline></video></div>
 <div class="layout">
 <aside class="sidebar">
-  <div class="brand">Page<span>Forge</span></div>
+  <div class="sidebar-head"><div class="brand">Page<span>Forge</span></div><button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="mainNav">☰ <span>Menu</span></button></div>
   <div class="eyebrow">CENTRAL DE CONTROLE</div>
-  <nav class="nav" aria-label="Navegação principal">
+  <nav class="nav" id="mainNav" aria-label="Navegação principal">
     <button class="active" data-section="inicio"><span class="ico">⌂</span>Visão geral</button>
     <button data-section="produtos"><span class="ico">▦</span>Produtos</button>
     <button data-section="mercadolivre"><span class="ico">🛒</span>Mercado Livre</button>
@@ -386,6 +422,8 @@ document.querySelectorAll('.nav button').forEach(button=>{
     window.scrollTo({top:0,behavior:'smooth'});
   });
 });
+$('mobileMenuToggle').addEventListener('click',()=>{const open=$('.sidebar').classList.toggle('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded',String(open));$('mobileMenuToggle').innerHTML=open?'✕ <span>Fechar</span>':'☰ <span>Menu</span>';});
+document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{if(window.matchMedia('(max-width: 800px)').matches){$('.sidebar').classList.remove('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded','false');$('mobileMenuToggle').innerHTML='☰ <span>Menu</span>';}}));
 $('openSettings').addEventListener('click',openSettings);
 $('chooseBackgroundImage').addEventListener('click',()=>$('backgroundImageFile').click());
 $('chooseBackgroundVideo').addEventListener('click',()=>$('backgroundVideoFile').click());
