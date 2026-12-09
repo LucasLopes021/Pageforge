@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
 .ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 76% 8%,rgba(91,62,173,.22),transparent 42%),radial-gradient(ellipse at 12% 82%,rgba(37,87,190,.16),transparent 38%),#080811}
-.ambient-bg:before{content:"";position:absolute;width:58vw;height:58vw;min-width:420px;min-height:420px;top:-28vw;right:-12vw;border-radius:50%;background:radial-gradient(circle,rgba(126,83,255,.22) 0,rgba(74,91,214,.10) 35%,transparent 70%);filter:blur(18px);animation:orbFloat 19s ease-in-out infinite alternate}
+.ambient-bg #customBackgroundImage,.ambient-bg #customBackgroundVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.48;display:none}.ambient-bg #customBackgroundImage.visible,.ambient-bg #customBackgroundVideo.visible{display:block}.ambient-bg:before{content:"";position:absolute;width:58vw;height:58vw;min-width:420px;min-height:420px;top:-28vw;right:-12vw;border-radius:50%;background:radial-gradient(circle,rgba(126,83,255,.22) 0,rgba(74,91,214,.10) 35%,transparent 70%);filter:blur(18px);animation:orbFloat 19s ease-in-out infinite alternate}
 .ambient-bg:after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(190,179,255,.58) 1px,transparent 1.8px),radial-gradient(circle,rgba(95,150,255,.48) 1px,transparent 1.8px);background-size:113px 113px,167px 167px;background-position:0 0,48px 62px;opacity:.22;animation:particleDrift 38s linear infinite}
 @keyframes orbFloat{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-9vw,11vh,0) scale(1.18)}}
 @keyframes particleDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-55px,38px,0)}}
@@ -63,7 +63,7 @@ body.custom-text{color:var(--custom-text)}
 </style>
 </head>
 <body>
-<div class="ambient-bg" aria-hidden="true"></div>
+<div class="ambient-bg" aria-hidden="true"><img id="customBackgroundImage" alt=""><video id="customBackgroundVideo" muted autoplay loop playsinline></video></div>
 <div class="layout">
 <aside class="sidebar">
   <div class="brand">Page<span>Forge</span></div>
@@ -205,6 +205,13 @@ body.custom-text{color:var(--custom-text)}
       <div class="setting-row"><div><label for="backgroundStyle">Estilo do fundo</label><small>Escolha a atmosfera do painel</small></div><select id="backgroundStyle"><option value="space">Espacial</option><option value="purple">Roxo intenso</option><option value="blue">Azul profundo</option><option value="black">Preto discreto</option></select></div>
     </div>
     <div class="settings-group">
+      <h3>Seu próprio fundo</h3>
+      <p class="settings-intro" style="margin:-4px 0 12px">Escolha uma foto ou um vídeo da galeria do celular. Vídeos de até 10 segundos serão reproduzidos em loop e sem áudio.</p>
+      <div class="setting-row"><div><label for="backgroundImageFile">Foto da galeria</label><small>JPG, PNG, WEBP ou GIF</small></div><button class="action secondary" id="chooseBackgroundImage" type="button">Escolher foto</button><input id="backgroundImageFile" type="file" accept="image/*" hidden></div>
+      <div class="setting-row"><div><label for="backgroundVideoFile">Vídeo da galeria</label><small>Até 10 segundos • reprodução muda</small></div><button class="action secondary" id="chooseBackgroundVideo" type="button">Escolher vídeo</button><input id="backgroundVideoFile" type="file" accept="video/*" hidden></div>
+      <div class="setting-row"><div><label>Fundo personalizado</label><small id="backgroundMediaStatus">Nenhum arquivo selecionado</small></div><button class="settings-close" id="removeBackgroundMedia" type="button" title="Remover fundo personalizado">×</button></div>
+    </div>
+    <div class="settings-group">
       <h3>Cores gerais</h3>
       <div class="setting-row"><label for="textColor">Cor principal das letras</label><input id="textColor" type="color" value="#f5f4ff"></div>
       <div class="setting-row"><label for="mutedColor">Cor dos textos secundários</label><input id="mutedColor" type="color" value="#a3a2bd"></div>
@@ -224,13 +231,86 @@ body.custom-text{color:var(--custom-text)}
 </div>
 
 <script>
-const appearanceDefaults={animatedBackground:true,backgroundStyle:'space',textColor:'#f5f4ff',mutedColor:'#a3a2bd',accentColor:'#9367ff',compactMode:false,tabColors:{}};
+const appearanceDefaults={animatedBackground:true,backgroundStyle:'space',textColor:'#f5f4ff',mutedColor:'#a3a2bd',accentColor:'#9367ff',compactMode:false,tabColors:{},backgroundMediaType:''};
 let appearance={...appearanceDefaults,tabColors:{}};
 const $=id=>document.getElementById(id);
 function loadAppearance(){
   try{const saved=JSON.parse(localStorage.getItem('pageforgeAppearance')||'{}');appearance={...appearanceDefaults,...saved,tabColors:saved.tabColors||{}};}catch(e){appearance={...appearanceDefaults,tabColors:{}};}
   applyAppearance();
   syncAppearanceControls();
+}
+let backgroundObjectUrl=null;
+function openMediaDatabase(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('PageForgeAppearanceDB',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('media');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+}
+async function saveBackgroundBlob(blob){
+  const db=await openMediaDatabase();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction('media','readwrite');
+    tx.objectStore('media').put(blob,'background');
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  });
+  db.close();
+}
+async function readBackgroundBlob(){
+  const db=await openMediaDatabase();
+  const blob=await new Promise((resolve,reject)=>{
+    const request=db.transaction('media','readonly').objectStore('media').get('background');
+    request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);
+  });
+  db.close();return blob;
+}
+async function deleteBackgroundBlob(){
+  const db=await openMediaDatabase();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction('media','readwrite');tx.objectStore('media').delete('background');
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  });
+  db.close();
+}
+function showBackgroundBlob(blob,type){
+  const img=$('customBackgroundImage'),video=$('customBackgroundVideo');
+  if(backgroundObjectUrl)URL.revokeObjectURL(backgroundObjectUrl);
+  backgroundObjectUrl=blob?URL.createObjectURL(blob):null;
+  img.classList.remove('visible');video.classList.remove('visible');
+  video.pause();video.removeAttribute('src');video.load();
+  if(!blob){$('backgroundMediaStatus').textContent='Nenhum arquivo selecionado';return;}
+  if(type==='image'){
+    img.src=backgroundObjectUrl;img.classList.add('visible');
+    $('backgroundMediaStatus').textContent='Foto personalizada aplicada';
+  }else{
+    video.src=backgroundObjectUrl;video.muted=true;video.defaultMuted=true;video.volume=0;
+    video.classList.add('visible');video.play().catch(()=>{});
+    $('backgroundMediaStatus').textContent='Vídeo personalizado aplicado • sem áudio';
+  }
+}
+async function loadBackgroundBlob(){
+  try{const blob=await readBackgroundBlob();if(blob)showBackgroundBlob(blob,appearance.backgroundMediaType);}
+  catch(e){$('backgroundMediaStatus').textContent='Não foi possível carregar o arquivo neste navegador';}
+}
+async function selectBackgroundFile(file,type){
+  if(!file)return;
+  if(type==='image'&&!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');return;}
+  if(type==='video'){
+    if(!file.type.startsWith('video/')){alert('Escolha um arquivo de vídeo.');return;}
+    const tempUrl=URL.createObjectURL(file);
+    const probe=document.createElement('video');probe.preload='metadata';probe.src=tempUrl;
+    await new Promise(resolve=>{probe.onloadedmetadata=resolve;probe.onerror=resolve;});
+    const duration=probe.duration;URL.revokeObjectURL(tempUrl);
+    if(!Number.isFinite(duration)){alert('Não foi possível ler a duração deste vídeo.');return;}
+    if(duration>10.05){alert('O vídeo precisa ter no máximo 10 segundos.');return;}
+  }
+  try{
+    await saveBackgroundBlob(file);
+    appearance.backgroundMediaType=type;
+    localStorage.setItem('pageforgeAppearance',JSON.stringify(appearance));
+    showBackgroundBlob(file,type);
+  }catch(e){alert('Não foi possível salvar esse arquivo neste navegador. Tente uma imagem ou vídeo menor.');}
 }
 function applyAppearance(){
   document.body.classList.toggle('no-ambient',!appearance.animatedBackground);
@@ -304,6 +384,16 @@ document.querySelectorAll('.nav button').forEach(button=>{
   });
 });
 $('openSettings').addEventListener('click',openSettings);
+$('chooseBackgroundImage').addEventListener('click',()=>$('backgroundImageFile').click());
+$('chooseBackgroundVideo').addEventListener('click',()=>$('backgroundVideoFile').click());
+$('backgroundImageFile').addEventListener('change',event=>selectBackgroundFile(event.target.files[0],'image'));
+$('backgroundVideoFile').addEventListener('change',event=>selectBackgroundFile(event.target.files[0],'video'));
+$('removeBackgroundMedia').addEventListener('click',async()=>{
+  try{await deleteBackgroundBlob();}catch(e){}
+  appearance.backgroundMediaType='';
+  try{localStorage.setItem('pageforgeAppearance',JSON.stringify(appearance));}catch(e){}
+  showBackgroundBlob(null,'');
+});
 $('closeSettings').addEventListener('click',closeSettings);
 $('settingsOverlay').addEventListener('click',event=>{if(event.target===$('settingsOverlay'))closeSettings();});
 $('tabPicker').addEventListener('change',updateTabColorControl);
@@ -315,6 +405,7 @@ $('resetSettings').addEventListener('click',()=>{
 });
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSettings();});
 loadAppearance();
+loadBackgroundBlob();
 </script>
 </body>
 </html>
