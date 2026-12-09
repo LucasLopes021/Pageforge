@@ -98,6 +98,11 @@ body.custom-text{color:var(--custom-text)}
 @media(max-width:520px){.settings-panel{padding:21px 18px}.top-actions{gap:7px}.settings-trigger{width:36px;height:36px}}
 /* Em telas verticais, mostrar a mídia inteira sem cortar a imagem ou o vídeo */
 @media(orientation:portrait){.ambient-bg #customBackgroundImage.visible,.ambient-bg #customBackgroundVideo.visible{object-fit:contain;background:#080811;opacity:.82}}
+/* Enquadramento controlado pelo tamanho real da tela; mídia inteira + preenchimento desfocado */
+.ambient-bg .background-fill{object-fit:cover!important;opacity:.72!important}
+.ambient-bg #customBackgroundImage.visible,.ambient-bg #customBackgroundVideo.visible{object-fit:cover;object-position:center center;width:100%;height:100%;background:#080811}
+body.portrait-screen .ambient-bg #customBackgroundImage.visible,body.portrait-screen .ambient-bg #customBackgroundVideo.visible{object-fit:contain!important;object-position:center center!important;opacity:1!important}
+body.portrait-screen .ambient-bg .background-fill.visible{object-fit:cover!important;opacity:.72!important}
 
 
 </style>
@@ -314,19 +319,8 @@ async function deleteBackgroundBlob(){
   db.close();
 }
 function fitBackgroundMedia(){
-  const portrait=window.matchMedia('(orientation: portrait)').matches;
-  ['customBackgroundImage','customBackgroundVideo','backgroundFillImage','backgroundFillVideo'].forEach(id=>{
-    const media=$(id),fill=id.startsWith('backgroundFill');
-    media.style.setProperty('width','100vw','important');
-    media.style.setProperty('height','100vh','important');
-    media.style.setProperty('height','100dvh','important');
-    media.style.setProperty('max-width','none','important');
-    media.style.setProperty('max-height','none','important');
-    media.style.setProperty('object-fit',fill?'cover':(portrait?'contain':'cover'),'important');
-    media.style.setProperty('object-position','center center','important');
-    media.style.setProperty('background','#080811','important');
-    media.style.setProperty('opacity',fill?'.48':'1','important');
-  });
+  const portrait=window.innerHeight>=window.innerWidth;
+  document.body.classList.toggle('portrait-screen',portrait);
 }
 function showBackgroundBlob(blob,type){
   const img=$('customBackgroundImage'),video=$('customBackgroundVideo');
