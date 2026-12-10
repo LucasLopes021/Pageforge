@@ -355,6 +355,9 @@ body.portrait-screen .ambient-bg .background-fill.visible{object-fit:cover!impor
 
 <script>
 
+const appearanceDefaults={animatedBackground:true,backgroundStyle:'space',textColor:'#f5f4ff',mutedColor:'#a3a2bd',accentColor:'#9367ff',fontFamily:'Inter',textGlow:false,glowColor:'#ff3b30',compactMode:false,tabColors:{},backgroundMediaType:''};
+let appearance={...appearanceDefaults,tabColors:{}};
+const $=id=>document.getElementById(id);
 const colorPresets=['#ff3b30','#00d9d0','#2347ff','#20df35','#ed16df','#ffe600','#080808','#ffffff','#ff493f','#ff8a3d','#ffbd2e','#b52cff'];
 let activeColorInput=null;
 let pendingColor='#ff493f';
@@ -437,9 +440,7 @@ document.querySelectorAll('[data-choice-close]').forEach(button=>button.addEvent
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeChoiceOverlays();});
 setupCustomColorPickers();setupCustomFontPicker();refreshColorTriggers();
 
-const appearanceDefaults={animatedBackground:true,backgroundStyle:'space',textColor:'#f5f4ff',mutedColor:'#a3a2bd',accentColor:'#9367ff',fontFamily:'Inter',textGlow:false,glowColor:'#ff3b30',compactMode:false,tabColors:{},backgroundMediaType:''};
-let appearance={...appearanceDefaults,tabColors:{}};
-const $=id=>document.getElementById(id);
+
 function loadAppearance(){
   try{const saved=JSON.parse(localStorage.getItem('pageforgeAppearance')||'{}');appearance={...appearanceDefaults,...saved,tabColors:saved.tabColors||{}};}catch(e){appearance={...appearanceDefaults,tabColors:{}};}
   applyAppearance();
