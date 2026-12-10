@@ -121,6 +121,44 @@ body.portrait-screen .ambient-bg #customBackgroundImage.visible,body.portrait-sc
 body.portrait-screen .ambient-bg .background-fill.visible{object-fit:cover!important;opacity:.72!important}
 
 
+
+/* Seletores personalizados: cores e fontes */
+.settings-panel input[type="color"].native-color-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;padding:0!important;border:0!important}
+.color-trigger{width:48px;height:42px;padding:5px;border:1px solid #454052;border-radius:13px;background:linear-gradient(145deg,#242331,#15141e);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);flex:0 0 auto}
+.color-trigger span{display:block;width:100%;height:100%;border-radius:7px;border:1px solid rgba(255,255,255,.22);box-shadow:0 0 12px color-mix(in srgb,var(--swatch) 28%,transparent);background:var(--swatch)}
+.color-trigger:active{transform:scale(.95)}
+.settings-panel select.native-select-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.custom-select-wrap{position:relative;min-width:0}
+.custom-select-trigger{min-width:148px;max-width:190px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #4a3540;border-radius:12px;background:linear-gradient(145deg,#211820,#17131b);color:#f8edf0;font-size:12px;font-weight:700;text-align:left}
+.custom-select-trigger:after{content:"⌄";color:#ff6258;font-size:17px}
+.choice-overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,3,8,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.choice-overlay.open{display:flex;animation:overlayFadeIn .2s ease both}
+.choice-dialog{width:min(440px,100%);max-height:min(82vh,680px);overflow:auto;border:1px solid rgba(255,105,91,.25);border-radius:22px;background:linear-gradient(155deg,#211920,#111018 75%);box-shadow:0 24px 90px rgba(0,0,0,.62),0 0 35px rgba(210,48,42,.10);padding:20px;animation:choicePop .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes choicePop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.choice-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px}
+.choice-head h3{font-size:19px;letter-spacing:-.4px;margin:0;color:#fff}
+.choice-subtitle{font-size:12px;color:#aaa0a8;margin:0 0 18px}
+.choice-close{width:34px;height:34px;border:1px solid #44313a;border-radius:11px;background:#2a2028;color:#f8e9ec;font-size:20px}
+.color-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.color-swatch{aspect-ratio:1;border:2px solid rgba(255,255,255,.18);border-radius:13px;padding:5px;background:#211d25;cursor:pointer;transition:.18s}
+.color-swatch span{display:block;width:100%;height:100%;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.color-swatch.selected{border-color:#ff695d;box-shadow:0 0 0 3px rgba(255,91,78,.17),0 0 20px rgba(255,75,62,.16);transform:scale(1.04)}
+.color-custom-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding:12px;border:1px solid #39303a;border-radius:14px;background:rgba(255,255,255,.035)}
+.color-custom-row label{font-size:13px;color:#e7dce0}
+.color-custom-row input[type=color]{width:48px;height:42px}
+.choice-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:19px}
+.choice-actions button{border:1px solid #4a3540;border-radius:11px;padding:10px 16px;background:#211a22;color:#e9dfe2;font-size:12px;font-weight:800}
+.choice-actions .choice-confirm{background:linear-gradient(110deg,#d7352d,#ff624e);border:0;color:white;box-shadow:0 6px 20px rgba(215,53,45,.22)}
+.font-options{display:grid;gap:8px}
+.font-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 14px;border:1px solid #39303a;border-radius:13px;background:rgba(255,255,255,.035);color:#f3e9ed;text-align:left;cursor:pointer}
+.font-option strong{display:block;font-size:15px;font-weight:500}
+.font-option small{display:block;margin-top:3px;color:#9e9299;font-size:10px}
+.font-option .font-check{width:19px;height:19px;border:1.5px solid #74636b;border-radius:50%;flex:0 0 auto}
+.font-option.selected{border-color:#e65349;background:linear-gradient(100deg,rgba(203,51,44,.18),rgba(255,255,255,.035));box-shadow:inset 3px 0 #ed5148}
+.font-option.selected .font-check{border:5px solid #ff675b;box-shadow:0 0 12px rgba(255,92,79,.28)}
+@media(max-width:520px){.choice-dialog{padding:18px;border-radius:20px}.color-swatches{gap:9px}.font-option{padding:12px}}
+@media(prefers-reduced-motion:reduce){.choice-overlay.open,.choice-dialog{animation:none}.color-swatch,.color-trigger{transition:none}}
+
 </style>
 </head>
 <body>
@@ -274,20 +312,20 @@ body.portrait-screen .ambient-bg .background-fill.visible{object-fit:cover!impor
     </div>
     <div class="settings-group">
       <h3>Cores gerais</h3>
-      <div class="setting-row"><label for="textColor">Cor principal das letras</label><input id="textColor" type="color" value="#f5f4ff"></div>
-      <div class="setting-row"><label for="mutedColor">Cor dos textos secundários</label><input id="mutedColor" type="color" value="#a3a2bd"></div>
-      <div class="setting-row"><label for="accentColor">Cor de destaque</label><input id="accentColor" type="color" value="#9367ff"></div>
+      <div class="setting-row"><label for="textColor">Cor principal das letras</label><input id="textColor" class="native-color-source" type="color" value="#f5f4ff"></div>
+      <div class="setting-row"><label for="mutedColor">Cor dos textos secundários</label><input id="mutedColor" class="native-color-source" type="color" value="#a3a2bd"></div>
+      <div class="setting-row"><label for="accentColor">Cor de destaque</label><input id="accentColor" class="native-color-source" type="color" value="#9367ff"></div>
     </div>
     <div class="settings-group">
       <h3>Fonte e brilho das letras</h3>
-      <div class="setting-row"><div><label for="fontFamily">Tipo de fonte</label><small>Altera as letras de todo o painel</small></div><select id="fontFamily"><option value="Inter">Inter / moderna</option><option value="Arial">Arial</option><option value="Georgia">Georgia / clássica</option><option value="Trebuchet MS">Trebuchet / arredondada</option><option value="Verdana">Verdana</option><option value="Courier New">Courier / técnica</option></select></div>
+      <div class="setting-row"><div><label for="fontFamily">Tipo de fonte</label><small>Altera as letras de todo o painel</small></div><select id="fontFamily" class="native-select-source"><option value="Inter">Inter / moderna</option><option value="Arial">Arial</option><option value="Georgia">Georgia / clássica</option><option value="Trebuchet MS">Trebuchet / arredondada</option><option value="Verdana">Verdana</option><option value="Courier New">Courier / técnica</option></select></div>
       <div class="setting-row"><div><label for="textGlow">Brilho nas letras</label><small>Ative ou desative o efeito luminoso</small></div><input id="textGlow" type="checkbox"></div>
-      <div class="setting-row"><label for="glowColor">Cor do brilho</label><input id="glowColor" type="color" value="#ff3b30"></div>
+      <div class="setting-row"><label for="glowColor">Cor do brilho</label><input id="glowColor" class="native-color-source" type="color" value="#ff3b30"></div>
     </div>
     <div class="settings-group">
       <h3>Cor de cada aba</h3>
       <div class="setting-row"><div><label for="tabPicker">Escolher aba</label><small>A cor será aplicada ao nome e ao título da seção</small></div><select id="tabPicker"><option value="inicio">Visão geral</option><option value="produtos">Produtos</option><option value="mercadolivre">Mercado Livre</option><option value="shopee">Shopee</option><option value="amazon">Amazon</option><option value="shein">SHEIN</option><option value="bot">Bot e automações</option><option value="ia">Estúdio IA</option><option value="campanhas">Campanhas</option><option value="relatorios">Relatórios</option><option value="config">Configurações</option></select></div>
-      <div class="setting-row"><label for="tabColor">Cor da aba selecionada</label><input id="tabColor" type="color" value="#b7b5ce"></div>
+      <div class="setting-row"><label for="tabColor">Cor da aba selecionada</label><input id="tabColor" class="native-color-source" type="color" value="#b7b5ce"></div>
     </div>
     <div class="settings-group">
       <h3>Detalhes</h3>
@@ -297,7 +335,108 @@ body.portrait-screen .ambient-bg .background-fill.visible{object-fit:cover!impor
   </aside>
 </div>
 
+
+<div class="choice-overlay" id="colorChoiceOverlay" aria-hidden="true">
+  <div class="choice-dialog" role="dialog" aria-modal="true" aria-labelledby="colorChoiceTitle">
+    <div class="choice-head"><h3 id="colorChoiceTitle">Escolher cor</h3><button class="choice-close" type="button" data-choice-close aria-label="Fechar">×</button></div>
+    <p class="choice-subtitle">Escolha uma cor pronta ou personalize do seu jeito.</p>
+    <div class="color-swatches" id="colorSwatches"></div>
+    <div class="color-custom-row"><label for="customColorValue">Cor personalizada</label><input id="customColorValue" type="color" value="#ff493f"></div>
+    <div class="choice-actions"><button type="button" data-choice-close>Cancelar</button><button type="button" class="choice-confirm" id="applyCustomColor">Aplicar cor</button></div>
+  </div>
+</div>
+<div class="choice-overlay" id="fontChoiceOverlay" aria-hidden="true">
+  <div class="choice-dialog" role="dialog" aria-modal="true" aria-labelledby="fontChoiceTitle">
+    <div class="choice-head"><h3 id="fontChoiceTitle">Escolher tipografia</h3><button class="choice-close" type="button" data-choice-close aria-label="Fechar">×</button></div>
+    <p class="choice-subtitle">Toque em uma opção para visualizar e selecionar.</p>
+    <div class="font-options" id="fontOptions"></div>
+  </div>
+</div>
+
 <script>
+
+const colorPresets=['#ff3b30','#00d9d0','#2347ff','#20df35','#ed16df','#ffe600','#080808','#ffffff','#ff493f','#ff8a3d','#ffbd2e','#b52cff'];
+let activeColorInput=null;
+let pendingColor='#ff493f';
+const colorNames={'#ff3b30':'Vermelho vivo','#00d9d0':'Turquesa','#2347ff':'Azul elétrico','#20df35':'Verde','#ed16df':'Magenta','#ffe600':'Amarelo','#080808':'Preto','#ffffff':'Branco','#ff493f':'Vermelho quente','#ff8a3d':'Laranja','#ffbd2e':'Dourado','#b52cff':'Violeta'};
+function setupCustomColorPickers(){
+  document.querySelectorAll('.native-color-source').forEach(input=>{
+    const trigger=document.createElement('button');
+    trigger.type='button';trigger.className='color-trigger';trigger.setAttribute('aria-label','Escolher cor');
+    trigger.innerHTML='<span></span>';trigger.querySelector('span').style.setProperty('--swatch',input.value);
+    trigger.addEventListener('click',()=>openColorChoice(input));
+    input.parentElement.insertBefore(trigger,input);
+    input.dataset.triggerId='color-trigger-'+input.id;
+    trigger.id=input.dataset.triggerId;
+  });
+}
+function refreshColorTriggers(){
+  document.querySelectorAll('.native-color-source').forEach(input=>{
+    const trigger=$(input.dataset.triggerId);
+    if(trigger)trigger.querySelector('span').style.setProperty('--swatch',input.value);
+  });
+}
+function openColorChoice(input){
+  activeColorInput=input;pendingColor=input.value;
+  $('customColorValue').value=pendingColor;
+  $('colorChoiceTitle').textContent='Escolher cor';
+  renderColorSwatches();
+  $('colorChoiceOverlay').classList.add('open');
+  $('colorChoiceOverlay').setAttribute('aria-hidden','false');
+}
+function renderColorSwatches(){
+  $('colorSwatches').innerHTML='';
+  colorPresets.forEach(color=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='color-swatch'+(color.toLowerCase()===pendingColor.toLowerCase()?' selected':'');
+    button.title=colorNames[color]||color;button.setAttribute('aria-label',colorNames[color]||color);
+    button.innerHTML='<span></span>';button.querySelector('span').style.background=color;
+    button.addEventListener('click',()=>{
+      pendingColor=color;$('customColorValue').value=color;renderColorSwatches();
+    });
+    $('colorSwatches').appendChild(button);
+  });
+}
+$('customColorValue').addEventListener('input',event=>{pendingColor=event.target.value;renderColorSwatches();});
+$('applyCustomColor').addEventListener('click',()=>{
+  if(activeColorInput){activeColorInput.value=pendingColor;activeColorInput.dispatchEvent(new Event('input',{bubbles:true}));activeColorInput.dispatchEvent(new Event('change',{bubbles:true}));refreshColorTriggers();}
+  closeChoiceOverlays();
+});
+const fontDescriptions={'Inter':'Moderna e limpa','Arial':'Simples e universal','Georgia':'Clássica e elegante','Trebuchet MS':'Arredondada e amigável','Verdana':'Aberta e legível','Courier New':'Técnica e monoespaçada'};
+function setupCustomFontPicker(){
+  const select=$('fontFamily'),wrap=document.createElement('div');wrap.className='custom-select-wrap';
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='custom-select-trigger';trigger.id='fontChoiceTrigger';
+  const label=document.createElement('span');trigger.appendChild(label);wrap.appendChild(trigger);
+  select.parentElement.insertBefore(wrap,select);wrap.appendChild(select);
+  function update(){const option=select.options[select.selectedIndex];label.textContent=option?.textContent||'Escolher fonte';}
+  trigger.addEventListener('click',openFontChoice);select.addEventListener('change',update);update();
+}
+function openFontChoice(){
+  const select=$('fontFamily'),container=$('fontOptions');container.innerHTML='';
+  [...select.options].forEach(option=>{
+    const button=document.createElement('button');button.type='button';button.className='font-option'+(option.value===select.value?' selected':'');
+    button.innerHTML='<span><strong></strong><small></small></span><i class="font-check"></i>';
+    button.querySelector('strong').textContent=option.textContent;
+    button.querySelector('strong').style.fontFamily=fontStacksForPreview(option.value);
+    button.querySelector('small').textContent=fontDescriptions[option.value]||'';
+    button.addEventListener('click',()=>{
+      select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));
+      $('fontOptions').querySelectorAll('.font-option').forEach(item=>item.classList.remove('selected'));
+      button.classList.add('selected');closeChoiceOverlays();
+    });
+    container.appendChild(button);
+  });
+  $('fontChoiceOverlay').classList.add('open');$('fontChoiceOverlay').setAttribute('aria-hidden','false');
+}
+function fontStacksForPreview(value){return value==='Trebuchet MS'?'Trebuchet MS, sans-serif':value==='Courier New'?'Courier New, monospace':value==='Georgia'?'Georgia, serif':value==='Verdana'?'Verdana, sans-serif':value==='Arial'?'Arial, sans-serif':'Inter, Arial, sans-serif';}
+function closeChoiceOverlays(){
+  ['colorChoiceOverlay','fontChoiceOverlay'].forEach(id=>{$(id).classList.remove('open');$(id).setAttribute('aria-hidden','true');});
+}
+document.querySelectorAll('[data-choice-close]').forEach(button=>button.addEventListener('click',closeChoiceOverlays));
+['colorChoiceOverlay','fontChoiceOverlay'].forEach(id=>$(id).addEventListener('click',event=>{if(event.target.id===id)closeChoiceOverlays();}));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeChoiceOverlays();});
+setupCustomColorPickers();setupCustomFontPicker();refreshColorTriggers();
+
 const appearanceDefaults={animatedBackground:true,backgroundStyle:'space',textColor:'#f5f4ff',mutedColor:'#a3a2bd',accentColor:'#9367ff',fontFamily:'Inter',textGlow:false,glowColor:'#ff3b30',compactMode:false,tabColors:{},backgroundMediaType:''};
 let appearance={...appearanceDefaults,tabColors:{}};
 const $=id=>document.getElementById(id);
@@ -388,6 +527,7 @@ async function selectBackgroundFile(file,type){
 function applyAppearance(){
   document.body.classList.toggle('no-ambient',!appearance.animatedBackground);
   document.documentElement.style.setProperty('--text',appearance.textColor);
+  refreshColorTriggers();
   document.documentElement.style.setProperty('--muted',appearance.mutedColor);
   document.documentElement.style.setProperty('--purple',appearance.accentColor);
   const fontStacks={'Inter':'Inter, Arial, sans-serif','Arial':'Arial, Helvetica, sans-serif','Georgia':'Georgia, serif','Trebuchet MS':'Trebuchet MS, sans-serif','Verdana':'Verdana, Geneva, sans-serif','Courier New':'Courier New, monospace'};
@@ -422,10 +562,13 @@ function syncAppearanceControls(){
   $('textGlow').checked=!!appearance.textGlow;
   $('glowColor').value=appearance.glowColor||'#ff3b30';
   $('compactMode').checked=!!appearance.compactMode;
+  const fontTrigger=$('fontChoiceTrigger')?.querySelector('span');if(fontTrigger)fontTrigger.textContent=$('fontFamily').selectedOptions[0]?.textContent||'Escolher fonte';
+  refreshColorTriggers();
   updateTabColorControl();
 }
 function updateTabColorControl(){
   $('tabColor').value=appearance.tabColors[$('tabPicker').value]||'#b7b5ce';
+  refreshColorTriggers();
 }
 function readControls(){
   appearance.animatedBackground=$('animatedBackground').checked;
