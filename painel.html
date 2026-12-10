@@ -301,7 +301,7 @@ body.portrait-screen .ambient-bg .background-fill.visible{object-fit:cover!impor
     <div class="settings-group">
       <h3>Fundo e ambiente</h3>
       <div class="setting-row"><div><label for="animatedBackground">Fundo animado</label><small>Partículas e luzes roxas e azuis</small></div><input id="animatedBackground" type="checkbox" checked></div>
-      <div class="setting-row"><div><label for="backgroundStyle">Estilo do fundo</label><small>Escolha a atmosfera do painel</small></div><select id="backgroundStyle"><option value="space">Espacial</option><option value="purple">Roxo intenso</option><option value="blue">Azul profundo</option><option value="black">Preto discreto</option></select></div>
+      <div class="setting-row"><div><label for="backgroundStyle">Estilo do fundo</label><small>Escolha a atmosfera do painel</small></div><select id="backgroundStyle" class="native-select-source"><option value="space">Espacial</option><option value="purple">Roxo intenso</option><option value="blue">Azul profundo</option><option value="black">Preto discreto</option></select></div>
     </div>
     <div class="settings-group">
       <h3>Seu próprio fundo</h3>
@@ -343,6 +343,13 @@ body.portrait-screen .ambient-bg .background-fill.visible{object-fit:cover!impor
     <div class="color-swatches" id="colorSwatches"></div>
     <div class="color-custom-row"><label for="customColorValue">Cor personalizada</label><input id="customColorValue" type="color" value="#ff493f"></div>
     <div class="choice-actions"><button type="button" data-choice-close>Cancelar</button><button type="button" class="choice-confirm" id="applyCustomColor">Aplicar cor</button></div>
+  </div>
+</div>
+<div class="choice-overlay" id="backgroundChoiceOverlay" aria-hidden="true">
+  <div class="choice-dialog" role="dialog" aria-modal="true" aria-labelledby="backgroundChoiceTitle">
+    <div class="choice-head"><h3 id="backgroundChoiceTitle">Estilo do fundo</h3><button class="choice-close" type="button" data-choice-close aria-label="Fechar">×</button></div>
+    <p class="choice-subtitle">Escolha a atmosfera visual do seu painel.</p>
+    <div class="font-options" id="backgroundOptions"></div>
   </div>
 </div>
 <div class="choice-overlay" id="fontChoiceOverlay" aria-hidden="true">
@@ -406,7 +413,33 @@ $('applyCustomColor').addEventListener('click',()=>{
   closeChoiceOverlays();
 });
 const fontDescriptions={'Inter':'Moderna e limpa','Arial':'Simples e universal','Georgia':'Clássica e elegante','Trebuchet MS':'Arredondada e amigável','Verdana':'Aberta e legível','Courier New':'Técnica e monoespaçada'};
-function setupCustomFontPicker(){
+
+const backgroundDescriptions={space:'Partículas e atmosfera espacial',purple:'Tons roxos intensos e luminosos',blue:'Azul profundo e ambiente frio',black:'Visual escuro e minimalista'};
+function setupCustomBackgroundPicker(){
+  const select=$('backgroundStyle'),wrap=document.createElement('div');wrap.className='custom-select-wrap';
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='custom-select-trigger';trigger.id='backgroundChoiceTrigger';
+  const label=document.createElement('span');trigger.appendChild(label);wrap.appendChild(trigger);
+  select.parentElement.insertBefore(wrap,select);wrap.appendChild(select);
+  function update(){const option=select.options[select.selectedIndex];label.textContent=option?.textContent||'Escolher estilo';}
+  trigger.addEventListener('click',openBackgroundChoice);select.addEventListener('change',update);update();
+}
+function openBackgroundChoice(){
+  const select=$('backgroundStyle'),container=$('backgroundOptions');container.innerHTML='';
+  [...select.options].forEach(option=>{
+    const button=document.createElement('button');button.type='button';button.className='font-option'+(option.value===select.value?' selected':'');
+    button.innerHTML='<span><strong></strong><small></small></span><i class="font-check"></i>';
+    button.querySelector('strong').textContent=option.textContent;
+    button.querySelector('small').textContent=backgroundDescriptions[option.value]||'';
+    button.addEventListener('click',()=>{
+      select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));
+      container.querySelectorAll('.font-option').forEach(item=>item.classList.remove('selected'));
+      button.classList.add('selected');closeChoiceOverlays();
+    });
+    container.appendChild(button);
+  });
+  $('backgroundChoiceOverlay').classList.add('open');$('backgroundChoiceOverlay').setAttribute('aria-hidden','false');
+}
+\nfunction setupCustomFontPicker(){
   const select=$('fontFamily'),wrap=document.createElement('div');wrap.className='custom-select-wrap';
   const trigger=document.createElement('button');trigger.type='button';trigger.className='custom-select-trigger';trigger.id='fontChoiceTrigger';
   const label=document.createElement('span');trigger.appendChild(label);wrap.appendChild(trigger);
@@ -433,12 +466,12 @@ function openFontChoice(){
 }
 function fontStacksForPreview(value){return value==='Trebuchet MS'?'Trebuchet MS, sans-serif':value==='Courier New'?'Courier New, monospace':value==='Georgia'?'Georgia, serif':value==='Verdana'?'Verdana, sans-serif':value==='Arial'?'Arial, sans-serif':'Inter, Arial, sans-serif';}
 function closeChoiceOverlays(){
-  ['colorChoiceOverlay','fontChoiceOverlay'].forEach(id=>{$(id).classList.remove('open');$(id).setAttribute('aria-hidden','true');});
+  ['colorChoiceOverlay','fontChoiceOverlay','backgroundChoiceOverlay'].forEach(id=>{$(id).classList.remove('open');$(id).setAttribute('aria-hidden','true');});
 }
 document.querySelectorAll('[data-choice-close]').forEach(button=>button.addEventListener('click',closeChoiceOverlays));
 ['colorChoiceOverlay','fontChoiceOverlay'].forEach(id=>$(id).addEventListener('click',event=>{if(event.target.id===id)closeChoiceOverlays();}));
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeChoiceOverlays();});
-setupCustomColorPickers();setupCustomFontPicker();refreshColorTriggers();
+setupCustomColorPickers();setupCustomFontPicker();setupCustomBackgroundPicker();refreshColorTriggers();
 
 
 function loadAppearance(){
