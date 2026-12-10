@@ -73,8 +73,10 @@ main{min-width:0;padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:1
 /* Personalização visual */
 body.no-ambient .ambient-bg{display:none}
 body.no-ambient{background:var(--custom-bg,#080811)}
-body{--custom-text:var(--text)}
+body{--custom-text:var(--text);font-family:var(--panel-font,Inter,Arial,sans-serif)}
 body.custom-text{color:var(--custom-text)}
+body.text-glow :is(h1,h2,h3,p,span,strong,small,label,button,a,.crumb,.tag,.status,.metric,.module,.list-item){text-shadow:0 0 7px var(--text-glow-color),0 0 15px var(--text-glow-color)}
+.settings-panel select{font-family:Arial,sans-serif}
 .settings-trigger{width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:rgba(25,25,43,.82);color:#eeeaff;font-size:19px;transition:.2s}
 .settings-trigger:hover{border-color:var(--purple);background:#292044;transform:rotate(25deg)}
 .settings-overlay{position:fixed;inset:0;z-index:20;background:rgba(3,3,10,.58);backdrop-filter:blur(5px);display:none;justify-content:flex-end}
@@ -277,6 +279,12 @@ body.portrait-screen .ambient-bg .background-fill.visible{object-fit:cover!impor
       <div class="setting-row"><label for="accentColor">Cor de destaque</label><input id="accentColor" type="color" value="#9367ff"></div>
     </div>
     <div class="settings-group">
+      <h3>Fonte e brilho das letras</h3>
+      <div class="setting-row"><div><label for="fontFamily">Tipo de fonte</label><small>Altera as letras de todo o painel</small></div><select id="fontFamily"><option value="Inter">Inter / moderna</option><option value="Arial">Arial</option><option value="Georgia">Georgia / clássica</option><option value="Trebuchet MS">Trebuchet / arredondada</option><option value="Verdana">Verdana</option><option value="Courier New">Courier / técnica</option></select></div>
+      <div class="setting-row"><div><label for="textGlow">Brilho nas letras</label><small>Ative ou desative o efeito luminoso</small></div><input id="textGlow" type="checkbox"></div>
+      <div class="setting-row"><label for="glowColor">Cor do brilho</label><input id="glowColor" type="color" value="#ff3b30"></div>
+    </div>
+    <div class="settings-group">
       <h3>Cor de cada aba</h3>
       <div class="setting-row"><div><label for="tabPicker">Escolher aba</label><small>A cor será aplicada ao nome e ao título da seção</small></div><select id="tabPicker"><option value="inicio">Visão geral</option><option value="produtos">Produtos</option><option value="mercadolivre">Mercado Livre</option><option value="shopee">Shopee</option><option value="amazon">Amazon</option><option value="shein">SHEIN</option><option value="bot">Bot e automações</option><option value="ia">Estúdio IA</option><option value="campanhas">Campanhas</option><option value="relatorios">Relatórios</option><option value="config">Configurações</option></select></div>
       <div class="setting-row"><label for="tabColor">Cor da aba selecionada</label><input id="tabColor" type="color" value="#b7b5ce"></div>
@@ -290,7 +298,7 @@ body.portrait-screen .ambient-bg .background-fill.visible{object-fit:cover!impor
 </div>
 
 <script>
-const appearanceDefaults={animatedBackground:true,backgroundStyle:'space',textColor:'#f5f4ff',mutedColor:'#a3a2bd',accentColor:'#9367ff',compactMode:false,tabColors:{},backgroundMediaType:''};
+const appearanceDefaults={animatedBackground:true,backgroundStyle:'space',textColor:'#f5f4ff',mutedColor:'#a3a2bd',accentColor:'#9367ff',fontFamily:'Inter',textGlow:false,glowColor:'#ff3b30',compactMode:false,tabColors:{},backgroundMediaType:''};
 let appearance={...appearanceDefaults,tabColors:{}};
 const $=id=>document.getElementById(id);
 function loadAppearance(){
@@ -382,6 +390,10 @@ function applyAppearance(){
   document.documentElement.style.setProperty('--text',appearance.textColor);
   document.documentElement.style.setProperty('--muted',appearance.mutedColor);
   document.documentElement.style.setProperty('--purple',appearance.accentColor);
+  const fontStacks={'Inter':'Inter, Arial, sans-serif','Arial':'Arial, Helvetica, sans-serif','Georgia':'Georgia, serif','Trebuchet MS':'Trebuchet MS, sans-serif','Verdana':'Verdana, Geneva, sans-serif','Courier New':'Courier New, monospace'};
+  document.documentElement.style.setProperty('--panel-font',fontStacks[appearance.fontFamily]||fontStacks.Inter);
+  document.documentElement.style.setProperty('--text-glow-color',appearance.glowColor||'#ff3b30');
+  document.body.classList.toggle('text-glow',!!appearance.textGlow);
   document.documentElement.style.setProperty('--custom-bg',appearance.backgroundStyle==='black'?'#050507':appearance.backgroundStyle==='purple'?'#100819':appearance.backgroundStyle==='blue'?'#07101d':'#080811');
   const ambient=document.querySelector('.ambient-bg');
   const backgrounds={
@@ -406,6 +418,9 @@ function syncAppearanceControls(){
   $('textColor').value=appearance.textColor;
   $('mutedColor').value=appearance.mutedColor;
   $('accentColor').value=appearance.accentColor;
+  $('fontFamily').value=appearance.fontFamily||'Inter';
+  $('textGlow').checked=!!appearance.textGlow;
+  $('glowColor').value=appearance.glowColor||'#ff3b30';
   $('compactMode').checked=!!appearance.compactMode;
   updateTabColorControl();
 }
@@ -418,6 +433,9 @@ function readControls(){
   appearance.textColor=$('textColor').value;
   appearance.mutedColor=$('mutedColor').value;
   appearance.accentColor=$('accentColor').value;
+  appearance.fontFamily=$('fontFamily').value;
+  appearance.textGlow=$('textGlow').checked;
+  appearance.glowColor=$('glowColor').value;
   appearance.compactMode=$('compactMode').checked;
   const tab=$('tabPicker').value;
   const color=$('tabColor').value;
